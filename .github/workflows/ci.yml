@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Tests unitaires
+        run: npm test
+
+      - name: Build extension
+        run: npx vite build
+
+      - name: Vérifier le contenu de dist/
+        run: |
+          test -f dist/manifest.json
+          test -f dist/background.js
+          test -f dist/popup/popup.html
+          test -f dist/transfer/transfer.html
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edge-session-saver-dist
+          path: dist/

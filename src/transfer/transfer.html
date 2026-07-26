@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edge Session Saver — Import / Export</title>
+    <link rel="stylesheet" href="./transfer.css" />
+  </head>
+  <body>
+    <main class="page">
+      <h1>Import / Export</h1>
+      <p class="storage-usage" id="storage-usage"></p>
+
+      <section id="error-banner" class="banner banner-error" hidden>
+        <p id="error-message" class="banner-text"></p>
+      </section>
+
+      <section id="success-banner" class="banner banner-success" hidden>
+        <p id="success-message" class="banner-text"></p>
+      </section>
+
+      <section class="card">
+        <h2>Exporter</h2>
+        <p>Télécharge un fichier JSON contenant toutes les sessions enregistrées.</p>
+        <button id="export-btn" type="button" class="btn btn-primary">Exporter les sessions</button>
+      </section>
+
+      <section class="card">
+        <h2>Importer</h2>
+        <p>Sélectionnez un fichier JSON précédemment exporté.</p>
+        <div class="field-row">
+          <label for="import-file">Fichier</label>
+          <input id="import-file" type="file" accept="application/json,.json" />
+        </div>
+        <div class="field-row">
+          <label for="import-strategy">En cas de doublon</label>
+          <select id="import-strategy">
+            <option value="keep-both" selected>Conserver les deux</option>
+            <option value="overwrite">Écraser</option>
+            <option value="skip">Ignorer</option>
+          </select>
+        </div>
+        <button id="import-btn" type="button" class="btn btn-primary" disabled>
+          Importer
+        </button>
+      </section>
+    </main>
+    <script type="module" src="./transfer.ts"></script>
+  </body>
+</html>

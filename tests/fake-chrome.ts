@@ -43,8 +43,13 @@ export type FakeGroup = {
   collapsed: boolean;
 };
 
-export type FakeChromeOptions = {
-  /** Force `tabs.discard` à résoudre `undefined` (cas réel observé). */
+export type MessageListener = (
+  message: unknown,
+  sender: { id: string },
+  sendResponse: (response: unknown) => void,
+) => boolean | undefined;
+
+export type FakeChromeOptions = {  /** Force `tabs.discard` à résoudre `undefined` (cas réel observé). */
   discardReturnsUndefined?: boolean;
   /** Fait échouer la n-ième création de fenêtre (1-based). */
   failWindowCreateAt?: number;
@@ -61,6 +66,9 @@ export class FakeChrome {
   tabs: FakeTab[] = [];
   groups: FakeGroup[] = [];
   storageData: Record<string, unknown> = {};
+  messageListeners: MessageListener[] = [];
+  startupListeners: Array<() => void> = [];
+  installedListeners: Array<() => void> = [];
 
   private nextWindowId = 1;
   private nextTabId = 1;
@@ -69,6 +77,31 @@ export class FakeChrome {
   private tabCreateCount = 0;
 
   constructor(private options: FakeChromeOptions = {}) {}
+
+  /**
+   * Achemine un message vers les listeners enregistrés exactement comme le fait
+   * Chromium : le premier listener qui renvoie `true` garde le canal ouvert pour
+   * une réponse asynchrone.
+   */
+  deliverMessage(message: unknown): Promise<unknown> {
+    return new Promise((resolve, reject) => {
+      if (this.messageListeners.length === 0) {
+        reject(new Error('Aucun listener onMessage enregistré'));
+        return;
+      }
+      let settled = false;
+      const sendResponse = (response: unknown) => {
+        if (settled) return;
+        settled = true;
+        resolve(response);
+      };
+      for (const listener of this.messageListeners) {
+        const keepOpen = listener(message, { id: 'fake-extension-id' }, sendResponse);
+        if (keepOpen === true) return;
+      }
+      if (!settled) resolve(undefined);
+    });
+  }
 
   /* ---------------- helpers de mise en scène ---------------- */
 
@@ -409,10 +442,27 @@ export class FakeChrome {
         lastError: undefined as { message: string } | undefined,
         id: 'fake-extension-id',
         getURL: (path: string) => `chrome-extension://fake-extension-id/${path}`,
-        onMessage: { addListener: () => undefined, removeListener: () => undefined },
-        onStartup: { addListener: () => undefined, removeListener: () => undefined },
-        onInstalled: { addListener: () => undefined, removeListener: () => undefined },
-        sendMessage: async () => undefined,
+        onMessage: {
+          addListener: (fn: MessageListener) => {
+            self.messageListeners.push(fn);
+          },
+          removeListener: (fn: MessageListener) => {
+            self.messageListeners = self.messageListeners.filter((l) => l !== fn);
+          },
+        },
+        onStartup: {
+          addListener: (fn: () => void) => {
+            self.startupListeners.push(fn);
+          },
+          removeListener: () => undefined,
+        },
+        onInstalled: {
+          addListener: (fn: () => void) => {
+            self.installedListeners.push(fn);
+          },
+          removeListener: () => undefined,
+        },
+        sendMessage: (message: unknown) => self.deliverMessage(message),
       },
       extension: {
         isAllowedFileSchemeAccess: async () => false,
