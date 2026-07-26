@@ -13,10 +13,9 @@ function newId(): string {
 }
 
 function defaultSessionName(): string {
-  const iso = new Date().toISOString();
-  // Court : "2024-05-01 12:34" (sans les secondes/millisecondes/timezone).
-  const short = iso.slice(0, 16).replace('T', ' ');
-  return `Session ${short}`;
+  // L'extension cible uniquement un public francophone ; fr-FR est cohérent
+  // avec src/ui/format.ts (defaultSessionName, formatRelativeDate).
+  return `Session ${new Date().toLocaleString('fr-FR')}`;
 }
 
 const CAPTURABLE_WINDOW_TYPES = new Set<string>(['normal', 'popup']);

@@ -206,14 +206,11 @@ export async function saveSession(session: SessionRecord): Promise<SessionsIndex
 }
 
 /**
- * Écriture bulk : une seule vérification de quota agrégée, un seul appel
- * `chrome.storage.local.set` portant toutes les sessions ET l'index à jour.
- * Utilisé par l'import.
+ * Écriture bulk : une seule vérification de quota agrégée (sessions + index),
+ * un seul appel `chrome.storage.local.set` portant toutes les sessions ET
+ * l'index à jour. Utilisé par l'import.
  */
 export async function saveSessions(sessions: SessionRecord[]): Promise<SessionsIndexEntry[]> {
-  const totalBytes = sessions.reduce((sum, s) => sum + estimateBytes(s), 0);
-  await assertCanWrite(totalBytes);
-
   const index = await readIndex();
   let entries = index.entries;
   const newEntries: SessionsIndexEntry[] = [];
@@ -225,7 +222,14 @@ export async function saveSessions(sessions: SessionRecord[]): Promise<SessionsI
     entries = upsertEntry(entries, entry);
     newEntries.push(entry);
   }
-  items[SESSIONS_INDEX_KEY] = { schemaVersion: SCHEMA_VERSION, entries };
+
+  const updatedIndex = { schemaVersion: SCHEMA_VERSION, entries };
+  items[SESSIONS_INDEX_KEY] = updatedIndex;
+
+  // Inclure l'index mis à jour dans l'estimation pour éviter de dépasser la
+  // marge de sécurité à cause de lui lors de l'écriture bulk.
+  const totalBytes = sessions.reduce((sum, s) => sum + estimateBytes(s), 0) + estimateBytes(updatedIndex);
+  await assertCanWrite(totalBytes);
 
   await storageSet(items);
   return newEntries;

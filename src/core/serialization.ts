@@ -22,7 +22,7 @@ import type {
 import { SCHEMA_VERSION } from '@/types';
 import { AppError } from '@/core/errors';
 import type { ImportStrategy } from '@/core/messages';
-import { getAllSessions, listSessions, saveSessions } from '@/core/storage';
+import { getAllSessions, saveSessions } from '@/core/storage';
 
 /* ------------------------------------------------------------------ */
 /* Export                                                              */
@@ -503,10 +503,10 @@ export async function importEnvelope(
 ): Promise<{ imported: number; skipped: number; overwritten: number }> {
   const normalized = validateEnvelope(envelope);
 
-  const existingEntries = await listSessions();
-  const idsInUse = new Set(existingEntries.map((e) => e.id));
+  const existingSessions = await getAllSessions();
+  const idsInUse = new Set(existingSessions.map((s) => s.id));
   const existingIds = new Set(idsInUse);
-  const namesInUse = new Set(existingEntries.map((e) => e.name));
+  const namesInUse = new Set(existingSessions.map((s) => s.name));
 
   let imported = 0;
   let skipped = 0;
