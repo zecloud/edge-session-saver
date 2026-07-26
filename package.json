@@ -13,9 +13,11 @@
     "format": "prettier --write \"src/**/*.{ts,css,html}\"",
     "icons": "node scripts/generate-icons.mjs",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "npm run build && playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.0",
     "@types/chrome": "^0.0.287",
     "@types/node": "^22.10.2",
     "@typescript-eslint/eslint-plugin": "^8.18.0",

@@ -47,6 +47,23 @@ Puis dans Edge : `edge://extensions` → activer « Mode développeur » →
 | `npm run lint` | ESLint |
 | `npm test` | tests unitaires Vitest |
 | `npm run test:watch` | Vitest en mode watch |
+| `npm run test:e2e` | build puis tests E2E Playwright (Chromium headful) |
+
+### Tests E2E
+
+`npm run test:e2e` lance Chromium avec l'extension chargée sur un **profil
+persistant** (`launchPersistentContext`). Le scénario principal ferme le
+navigateur puis le **relance sur le même profil** : c'est la seule façon de
+vérifier qu'une session survit à un redémarrage réel.
+
+Prérequis : `npx playwright install chromium`. Le navigateur doit être headful
+(le chargement d'extension l'exige) ; sur un runner sans écran, préfixer par
+`xvfb-run -a`.
+
+Limite connue : `chrome.tabs.discard` fait tomber la connexion CDP de Playwright
+et ferme le navigateur. Le déchargement est donc neutralisé pendant les E2E
+(`neutralizeDiscard()` dans `e2e/helpers.ts`) ; il reste couvert par les tests
+unitaires et par le spike 01.
 
 ## Architecture
 
@@ -67,6 +84,7 @@ src/
   transfer/              page d'export/import (onglet dédié)
   ui/format.ts           helpers d'affichage purs
 tests/                   Vitest + mock chrome.* (tests/fake-chrome.ts)
+e2e/                     Playwright, profil persistant + extension chargée
 docs/spikes/             protocoles de mesure sur Edge réel
 ```
 

@@ -41,3 +41,35 @@ jobs:
         with:
           name: edge-session-saver-dist
           path: dist/
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      - name: Installer Chromium (Playwright)
+        run: npx playwright install --with-deps chromium
+
+      - name: Build extension
+        run: npx vite build
+
+      # Le chargement d'extension impose un navigateur headful : xvfb fournit
+      # l'affichage virtuel nécessaire sur un runner sans écran.
+      - name: Tests E2E
+        run: xvfb-run -a npx playwright test
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/

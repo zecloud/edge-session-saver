@@ -30,6 +30,21 @@ réellement le chargement, et à quel taux échoue-t-elle ?
 **Décision attendue** : valider ou ajuster `MAX_UNDISCARDED_TABS` (actuellement 5) et
 confirmer l'utilité du placeholder `about:blank` actif.
 
+### Mesures partielles déjà obtenues (Chromium 1234 headful, via la suite E2E)
+
+Ces observations proviennent du harnais Playwright et **ne remplacent pas** la mesure
+sur Edge, mais elles lèvent déjà deux incertitudes :
+
+| Observation | Résultat |
+|---|---|
+| `tabs.discard()` sur un onglet créé `active: false` | réussit, `discarded: true`, `status: 'unloaded'` |
+| Identifiant de l'onglet après déchargement | **change** (l'onglet déchargé reçoit un nouvel `id`) |
+| Conséquence pour le code | le mapping `savedTabId → runtimeTabId` doit être reconstruit par position après les déchargements — c'est ce que fait déjà `buildTabIdMap()` dans `src/core/restore.ts`. Les ids journalisés dans `createdTabIds` sont donc potentiellement périmés et ne doivent jamais servir à piloter une action |
+| Effet sur Playwright | décharger un onglet fait tomber la connexion CDP et ferme le navigateur → `neutralizeDiscard()` dans `e2e/helpers.ts` |
+
+Restent à mesurer sur Edge : le taux d'échec réel, le pic d'onglets en `status: 'loading'`
+et les requêtes réseau déclenchées.
+
 ---
 
 ## Spike 2 — Durée de vie du service worker MV3
