@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edge Session Saver</title>
+    <link rel="stylesheet" href="./popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="app-header">
+        <h1 class="app-title">Edge Session Saver</h1>
+        <form id="save-form" class="save-form">
+          <label class="visually-hidden" for="session-name">Nom de la session</label>
+          <input
+            id="session-name"
+            name="session-name"
+            type="text"
+            placeholder="Nom de la session"
+            autocomplete="off"
+          />
+          <div class="save-form-actions">
+            <button id="save-all-btn" type="submit" class="btn btn-primary">
+              Sauvegarder tout
+            </button>
+            <button id="save-window-btn" type="button" class="btn btn-secondary">
+              Fenêtre courante
+            </button>
+          </div>
+        </form>
+      </header>
+
+      <section id="resume-banner" class="banner banner-resume" hidden>
+        <p class="banner-text">Restauration inachevée</p>
+        <div class="banner-actions">
+          <button id="resume-btn" type="button" class="btn btn-primary">Reprendre</button>
+          <button id="abandon-btn" type="button" class="btn btn-secondary">Abandonner</button>
+        </div>
+      </section>
+
+      <section id="error-banner" class="banner banner-error" hidden>
+        <p id="error-message" class="banner-text"></p>
+        <details id="error-details" hidden>
+          <summary>Détail</summary>
+          <pre id="error-details-text"></pre>
+        </details>
+      </section>
+
+      <div id="toast" class="toast" hidden role="status"></div>
+
+      <section id="sessions-section" class="sessions-section" aria-live="polite">
+        <p id="loading-state" class="state-message">Chargement…</p>
+        <p id="empty-state" class="state-message" hidden>
+          Aucune session enregistrée pour l'instant. Utilisez « Sauvegarder tout » pour commencer.
+        </p>
+        <ul id="sessions-list" class="sessions-list" hidden></ul>
+      </section>
+
+      <footer class="app-footer">
+        <a id="transfer-link" href="#" class="footer-link">Import / Export</a>
+        <span id="storage-usage" class="storage-usage"></span>
+      </footer>
+    </main>
+    <script type="module" src="./popup.ts"></script>
+  </body>
+</html>
